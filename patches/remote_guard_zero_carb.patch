@@ -1,0 +1,57 @@
+diff --git a/Trio/Sources/Services/RemoteControl/RemoteTreatmentGuard.swift b/Trio/Sources/Services/RemoteControl/RemoteTreatmentGuard.swift
+index e660b689361..f8fc5fb7d13 100644
+--- a/Trio/Sources/Services/RemoteControl/RemoteTreatmentGuard.swift
++++ b/Trio/Sources/Services/RemoteControl/RemoteTreatmentGuard.swift
+@@ -24,6 +24,7 @@ struct NightscoutObjectId: Equatable, Comparable {
+ /// A candidate treatment is unknown to the sender when it is dated after the command's send time (a carb entry also
+ /// not after now), or, when the command carries a valid marker and treatments are uploaded to Nightscout, when it was
+ /// created after `_id` recording started and has no known Nightscout `_id` or an `_id` greater than the marker.
++/// A 0 g carb entry is not uploaded by Trio, so one without an `_id` counts as unknown only by the send-time rule.
+ enum RemoteTreatmentGuard {
+     static let lookback: TimeInterval = 6 * 60 * 60
+     static let unknownInsulinThreshold: Decimal = 0.2
+@@ -209,7 +210,7 @@ enum RemoteTreatmentGuard {
+             return nil
+         }
+         guard let objectId = NightscoutObjectId(candidate.nightscoutId) else {
+-            return .notUploaded
++            return candidate.amount > 0 ? .notUploaded : nil
+         }
+         return objectId > marker ? .uploadedAfterMarker : nil
+     }
+diff --git a/TrioTests/RemoteTreatmentGuardTests.swift b/TrioTests/RemoteTreatmentGuardTests.swift
+index 23806b71b81..1cd2a27b75b 100644
+--- a/TrioTests/RemoteTreatmentGuardTests.swift
++++ b/TrioTests/RemoteTreatmentGuardTests.swift
+@@ -224,6 +224,31 @@ import Testing
+         #expect(Guard.evaluateCarbs(carbEntries: [entry], context: ctx) == .unknownCarbs(count: 1, grams: 30))
+     }
+ 
++    @Test("A 0 g carb entry without an _id is allowed under a marker") func testZeroCarbEntryUnderMarker() {
++        let ctx = context(sentAt: minutes(-5), knownThrough: objectId(at: minutes(-6)))
++        let zero = Candidate(date: minutes(-60), amount: 0, nightscoutId: nil)
++        let notUploaded = Candidate(date: minutes(-50), amount: 10, nightscoutId: nil)
++
++        #expect(Guard.evaluateCarbs(carbEntries: [zero], context: ctx) == .allowed)
++        #expect(Guard.evaluateCarbs(carbEntries: [zero, notUploaded], context: ctx) == .unknownCarbs(count: 1, grams: 10))
++    }
++
++    @Test("A 0 g carb entry dated after the send time is rejected") func testZeroCarbEntryAfterSendTime() {
++        let zero = Candidate(date: minutes(-1), amount: 0, nightscoutId: nil)
++
++        #expect(
++            Guard
++                .evaluateCarbs(carbEntries: [zero], context: context(sentAt: minutes(-5))) == .unknownCarbs(count: 1, grams: 0)
++        )
++        #expect(
++            Guard.evaluateCarbs(
++                carbEntries: [zero],
++                context: context(sentAt: minutes(-5), knownThrough: objectId(at: minutes(-6)))
++            ) ==
++                .unknownCarbs(count: 1, grams: 0)
++        )
++    }
++
+     // MARK: - Object id cache
+ 
+     @Test("Upload responses map echoed ids to _ids and skip incomplete objects") func testUploadResponseMappings() {
