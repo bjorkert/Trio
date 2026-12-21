@@ -1,64 +1,10 @@
-diff --git a/Trio/Sources/Localizations/Main/Localizable.xcstrings b/Trio/Sources/Localizations/Main/Localizable.xcstrings
-index 4e92f2cbc..6927faafb 100644
---- a/Trio/Sources/Localizations/Main/Localizable.xcstrings
-+++ b/Trio/Sources/Localizations/Main/Localizable.xcstrings
-@@ -283170,6 +283170,36 @@
-     },
-     "Stay Anonymous" : {
- 
-+    },
-+    "Keep this on if you log injections given with a pen or syringe." : {
-+
-+    },
-+    "Show External Insulin" : {
-+
-+    },
-+    "Show Meal Note" : {
-+
-+    },
-+    "Show Meal Time" : {
-+
-+    },
-+    "Show the External Insulin option in the bolus calculator." : {
-+
-+    },
-+    "Show the note field for meal entries in the bolus calculator." : {
-+
-+    },
-+    "Show the time row for meal entries in the bolus calculator." : {
-+
-+    },
-+    "Shows the External Insulin option in the bolus calculator for logging insulin given outside the pump, for example with a pen or syringe." : {
-+
-+    },
-+    "Shows the note field in the bolus calculator so a short note can be added to a meal entry." : {
-+
-+    },
-+    "Shows the time row in the bolus calculator so a meal can be logged at an earlier or later time." : {
-+
-     },
-     "Stay in open loop (no automated dosing) for a bit to help Trio catch up to keep you safe" : {
-       "localizations" : {
-@@ -346085,6 +346115,12 @@
-           }
-         }
-       }
-+    },
-+    "When turned off, every bolus entered in the bolus calculator is delivered by the pump." : {
-+
-+    },
-+    "When turned off, meals are always logged at the time the bolus calculator was opened." : {
-+
-     },
-     "When using the Sigmoid Formula, the weighted Total Daily Dose has a much lower impact on the dynamic adjustments to sensitivity." : {
-       "localizations" : {
 diff --git a/Trio/Sources/Models/TrioSettings.swift b/Trio/Sources/Models/TrioSettings.swift
-index 797a6bf0a..d284663d1 100644
+index 36b898c30..2c46c38a7 100644
 --- a/Trio/Sources/Models/TrioSettings.swift
 +++ b/Trio/Sources/Models/TrioSettings.swift
-@@ -63,6 +63,9 @@ struct TrioSettings: JSON, Equatable, Encodable {
-     var sweetMeals: Bool = false
-     var sweetMealFactor: Decimal = 1
+@@ -84,6 +84,9 @@ struct TrioSettings: JSON, Equatable, Encodable {
+     var mealTimeReminderEnabled: Bool = false
+     var mealTimeReminderPresets: [Decimal] = [15, 30]
      var displayPresets: Bool = true
 +    var showMealTime: Bool = true
 +    var showMealNote: Bool = true
@@ -66,7 +12,7 @@ index 797a6bf0a..d284663d1 100644
      var confirmBolus: Bool = false
      var enableQuickPickTreatments: Bool = false
      var useLiveActivity: Bool = false
-@@ -324,6 +327,18 @@ extension TrioSettings: Decodable {
+@@ -385,6 +388,18 @@ extension TrioSettings: Decodable {
              settings.displayPresets = displayPresets
          }
  
@@ -86,12 +32,12 @@ index 797a6bf0a..d284663d1 100644
              settings.confirmBolus = confirmBolus
          }
 diff --git a/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift b/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift
-index afa135ba0..400f45f30 100644
+index c01c09f01..07c605ba7 100644
 --- a/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift
 +++ b/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift
-@@ -9,6 +9,9 @@ extension BolusCalculatorConfig {
-         @Published var sweetMeals: Bool = false
-         @Published var sweetMealFactor: Decimal = 0
+@@ -13,6 +13,9 @@ extension BolusCalculatorConfig {
+         @Published var mealTimeReminderEnabled: Bool = false
+         @Published var mealTimeReminderPresets: [Decimal] = [15, 30]
          @Published var displayPresets: Bool = true
 +        @Published var showMealTime: Bool = true
 +        @Published var showMealNote: Bool = true
@@ -99,7 +45,7 @@ index afa135ba0..400f45f30 100644
          @Published var confirmBolusWhenVeryLowGlucose: Bool = false
  
          override func subscribe() {
-@@ -17,6 +20,9 @@ extension BolusCalculatorConfig {
+@@ -21,6 +24,9 @@ extension BolusCalculatorConfig {
              subscribeSetting(\.overrideFactor, on: $overrideFactor) { overrideFactor = $0 }
              subscribeSetting(\.fattyMeals, on: $fattyMeals) { fattyMeals = $0 }
              subscribeSetting(\.displayPresets, on: $displayPresets) { displayPresets = $0 }
@@ -110,7 +56,7 @@ index afa135ba0..400f45f30 100644
              subscribeSetting(\.sweetMeals, on: $sweetMeals) { sweetMeals = $0 }
              subscribeSetting(\.sweetMealFactor, on: $sweetMealFactor) { sweetMealFactor = $0 }
 diff --git a/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift b/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift
-index d635bd9d5..866fa2426 100644
+index 044612623..ca272b541 100644
 --- a/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift
 +++ b/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift
 @@ -40,6 +40,78 @@ extension BolusCalculatorConfig {
@@ -193,7 +139,7 @@ index d635bd9d5..866fa2426 100644
                      decimalValue: $state.overrideFactor,
                      booleanValue: $booleanPlaceholder,
 diff --git a/Trio/Sources/Modules/Settings/SettingItems.swift b/Trio/Sources/Modules/Settings/SettingItems.swift
-index 019f25ada..910e8aab8 100644
+index 2f1c55049..30d7d0dae 100644
 --- a/Trio/Sources/Modules/Settings/SettingItems.swift
 +++ b/Trio/Sources/Modules/Settings/SettingItems.swift
 @@ -222,6 +222,9 @@ enum SettingItems {
@@ -207,7 +153,7 @@ index 019f25ada..910e8aab8 100644
                  "Enable Reduced Bolus Factor",
                  "Reduced Bolus Factor",
 diff --git a/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift b/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift
-index c799a1aaa..be144a445 100644
+index f835c39fc..fcab575e4 100644
 --- a/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift
 +++ b/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift
 @@ -701,6 +701,24 @@ extension SettingsExport {
@@ -236,10 +182,10 @@ index c799a1aaa..be144a445 100644
                      category: featuresCategory,
                      subcategory: treatmentsSubcategory,
 diff --git a/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift b/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
-index 8091db590..c94774339 100644
+index 4ab7692a2..055db1ca3 100644
 --- a/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
 +++ b/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
-@@ -79,6 +79,9 @@ extension Treatments {
+@@ -80,6 +80,9 @@ extension Treatments {
          var fattyMealFactor: Decimal = 0
          var useFattyMealCorrectionFactor: Bool = false
          var displayPresets: Bool = true
@@ -249,9 +195,9 @@ index 8091db590..c94774339 100644
          var confirmBolus: Bool = false
  
          var currentBasal: Decimal = 0
-@@ -352,6 +355,9 @@ extension Treatments {
-             sweetMeals = settings.settings.sweetMeals
-             sweetMealFactor = settings.settings.sweetMealFactor
+@@ -371,6 +374,9 @@ extension Treatments {
+ 
+             mealTimeReminderPresets = TrioSettings.normalizedMealTimeReminderPresets(settings.settings.mealTimeReminderPresets)
              displayPresets = settings.settings.displayPresets
 +            showMealTime = settings.settings.showMealTime
 +            showMealNote = settings.settings.showMealNote
@@ -260,12 +206,12 @@ index 8091db590..c94774339 100644
              forecastDisplayType = settings.settings.forecastDisplayType
              lowGlucose = settingsManager.settings.low
 diff --git a/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift b/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
-index ca81c510e..af00fe6e1 100644
+index ea278214c..17abdd2b4 100644
 --- a/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
 +++ b/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
-@@ -317,10 +317,12 @@ extension Treatments {
+@@ -412,10 +412,12 @@ extension Treatments {
+                 mealTimeReminderRow()
              }
-             .id(FocusedField.bolus)
  
 -            HStack {
 -                Text("External Insulin")
@@ -280,7 +226,7 @@ index ca81c510e..af00fe6e1 100644
              }
          }
  
-@@ -361,55 +363,57 @@ extension Treatments {
+@@ -456,55 +458,57 @@ extension Treatments {
                                      }
                                  }
  
