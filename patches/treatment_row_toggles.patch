@@ -182,10 +182,10 @@ index f835c39fc..fcab575e4 100644
                      category: featuresCategory,
                      subcategory: treatmentsSubcategory,
 diff --git a/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift b/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
-index 4ab7692a2..055db1ca3 100644
+index 4ab7692a2..ede0ec2cc 100644
 --- a/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
 +++ b/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
-@@ -80,6 +80,9 @@ extension Treatments {
+@@ -80,6 +80,9 @@
          var fattyMealFactor: Decimal = 0
          var useFattyMealCorrectionFactor: Bool = false
          var displayPresets: Bool = true
@@ -195,7 +195,16 @@ index 4ab7692a2..055db1ca3 100644
          var confirmBolus: Bool = false
  
          var currentBasal: Decimal = 0
-@@ -371,6 +374,9 @@ extension Treatments {
+@@ -139,8 +142,6 @@
+         var isSmoothingEnabled: Bool = false
+         var stops: [Gradient.Stop] = []
+ 
+-        let now = Date.now
+-
+         let viewContext = CoreDataStack.shared.persistentContainer.viewContext
+ 
+         var isActive: Bool = false
+@@ -371,6 +372,9 @@
  
              mealTimeReminderPresets = TrioSettings.normalizedMealTimeReminderPresets(settings.settings.mealTimeReminderPresets)
              displayPresets = settings.settings.displayPresets
@@ -205,6 +214,17 @@ index 4ab7692a2..055db1ca3 100644
              confirmBolus = settings.settings.confirmBolus
              forecastDisplayType = settings.settings.forecastDisplayType
              lowGlucose = settingsManager.settings.low
+@@ -763,8 +767,8 @@
+ 
+                 let carbsToStore = [CarbsEntry(
+                     id: id_,
+-                    createdAt: now,
+-                    actualDate: date,
++                    createdAt: Date(),
++                    actualDate: showMealTime ? date : Date(),
+                     carbs: carbs,
+                     fat: fat,
+                     protein: protein,
 diff --git a/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift b/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
 index ea278214c..17abdd2b4 100644
 --- a/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
