@@ -1,5 +1,5 @@
 diff --git a/Trio/Sources/Models/TrioSettings.swift b/Trio/Sources/Models/TrioSettings.swift
-index 36b898c30..2c46c38a7 100644
+index 36b898c30eb59d1f783b0fec8f5d75df75940bdf..2c46c38a7d959b2762b3b0d11cf1b483003d8d40 100644
 --- a/Trio/Sources/Models/TrioSettings.swift
 +++ b/Trio/Sources/Models/TrioSettings.swift
 @@ -84,6 +84,9 @@ struct TrioSettings: JSON, Equatable, Encodable {
@@ -32,7 +32,7 @@ index 36b898c30..2c46c38a7 100644
              settings.confirmBolus = confirmBolus
          }
 diff --git a/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift b/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift
-index c01c09f01..07c605ba7 100644
+index c01c09f016caac17bda60737cc866544429b4789..07c605ba7490779f2d88a2bcf575582c756acdf8 100644
 --- a/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift
 +++ b/Trio/Sources/Modules/BolusCalculatorConfig/BolusCalculatorStateModel.swift
 @@ -13,6 +13,9 @@ extension BolusCalculatorConfig {
@@ -56,7 +56,7 @@ index c01c09f01..07c605ba7 100644
              subscribeSetting(\.sweetMeals, on: $sweetMeals) { sweetMeals = $0 }
              subscribeSetting(\.sweetMealFactor, on: $sweetMealFactor) { sweetMealFactor = $0 }
 diff --git a/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift b/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift
-index 044612623..ca272b541 100644
+index 044612623ceed96209094dffbd4bc534562ae74e..ca272b5412b696d5ec01c046295a99152e970b86 100644
 --- a/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift
 +++ b/Trio/Sources/Modules/BolusCalculatorConfig/View/BolusCalculatorConfigRootView.swift
 @@ -40,6 +40,78 @@ extension BolusCalculatorConfig {
@@ -139,7 +139,7 @@ index 044612623..ca272b541 100644
                      decimalValue: $state.overrideFactor,
                      booleanValue: $booleanPlaceholder,
 diff --git a/Trio/Sources/Modules/Settings/SettingItems.swift b/Trio/Sources/Modules/Settings/SettingItems.swift
-index 2f1c55049..30d7d0dae 100644
+index fa017623f19d0a87001ba068b3b070bafef0be4a..b76c9b748836839d5907644beafe2a84c54a3cde 100644
 --- a/Trio/Sources/Modules/Settings/SettingItems.swift
 +++ b/Trio/Sources/Modules/Settings/SettingItems.swift
 @@ -222,6 +222,9 @@ enum SettingItems {
@@ -153,7 +153,7 @@ index 2f1c55049..30d7d0dae 100644
                  "Enable Reduced Bolus Factor",
                  "Reduced Bolus Factor",
 diff --git a/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift b/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift
-index f835c39fc..fcab575e4 100644
+index f835c39fc0053e67fb2c173405a1bde9f1ff988b..fcab575e49bc3c096c69bb7b198e50e3c0c3c851 100644
 --- a/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift
 +++ b/Trio/Sources/Modules/SettingsExport/SettingsExportStateModel.swift
 @@ -701,6 +701,24 @@ extension SettingsExport {
@@ -182,10 +182,10 @@ index f835c39fc..fcab575e4 100644
                      category: featuresCategory,
                      subcategory: treatmentsSubcategory,
 diff --git a/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift b/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
-index 4ab7692a2..ede0ec2cc 100644
+index c6048c00b8190b3bf2b94d1c35f07934784070cd..22487028ee015fbc85877c5160af8fe71bb7af57 100644
 --- a/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
 +++ b/Trio/Sources/Modules/Treatments/TreatmentsStateModel.swift
-@@ -80,6 +80,9 @@
+@@ -73,6 +73,9 @@ extension Treatments {
          var fattyMealFactor: Decimal = 0
          var useFattyMealCorrectionFactor: Bool = false
          var displayPresets: Bool = true
@@ -195,7 +195,7 @@ index 4ab7692a2..ede0ec2cc 100644
          var confirmBolus: Bool = false
  
          var currentBasal: Decimal = 0
-@@ -139,8 +142,6 @@
+@@ -132,8 +135,6 @@ extension Treatments {
          var isSmoothingEnabled: Bool = false
          var stops: [Gradient.Stop] = []
  
@@ -204,7 +204,7 @@ index 4ab7692a2..ede0ec2cc 100644
          let viewContext = CoreDataStack.shared.persistentContainer.viewContext
  
          var isActive: Bool = false
-@@ -371,6 +372,9 @@
+@@ -363,6 +364,9 @@ extension Treatments {
  
              mealTimeReminderPresets = TrioSettings.normalizedMealTimeReminderPresets(settings.settings.mealTimeReminderPresets)
              displayPresets = settings.settings.displayPresets
@@ -214,7 +214,7 @@ index 4ab7692a2..ede0ec2cc 100644
              confirmBolus = settings.settings.confirmBolus
              forecastDisplayType = settings.settings.forecastDisplayType
              lowGlucose = settingsManager.settings.low
-@@ -763,8 +767,8 @@
+@@ -755,8 +759,8 @@ extension Treatments {
  
                  let carbsToStore = [CarbsEntry(
                      id: id_,
@@ -226,10 +226,31 @@ index 4ab7692a2..ede0ec2cc 100644
                      fat: fat,
                      protein: protein,
 diff --git a/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift b/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
-index ea278214c..17abdd2b4 100644
+index 76fe687f1a22f9c0c6c0d22fcc5af43d3810514f..80735181cb3a4d0ae14d493de4a0babe5c2ef528 100644
 --- a/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
 +++ b/Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift
-@@ -412,10 +412,12 @@ extension Treatments {
+@@ -325,9 +325,9 @@ extension Treatments {
+             case .fat:
+                 return .protein
+             case .protein:
+-                return .note
++                return state.showMealNote ? .note : .bolus
+             case .carbs:
+-                return showFPU ? .fat : .note
++                return showFPU ? .fat : (state.showMealNote ? .note : .bolus)
+             case .note:
+                 return .bolus
+             case .bolus:
+@@ -349,7 +349,7 @@ extension Treatments {
+             case .note:
+                 return showFPU ? .protein : .carbs
+             case .bolus:
+-                return .note
++                return state.showMealNote ? .note : (showFPU ? .protein : .carbs)
+             }
+         }
+ 
+@@ -494,10 +494,12 @@ extension Treatments {
                  mealTimeReminderRow()
              }
  
@@ -246,7 +267,7 @@ index ea278214c..17abdd2b4 100644
              }
          }
  
-@@ -456,55 +458,57 @@ extension Treatments {
+@@ -539,50 +541,53 @@ extension Treatments {
                                      }
                                  }
  
@@ -326,22 +347,13 @@ index ea278214c..17abdd2b4 100644
                                  }
  
 -                                // Notes
--                                HStack {
--                                    Image(systemName: "square.and.pencil")
--                                    TextFieldWithToolBarString(
--                                        text: $state.note,
--                                        placeholder: String(localized: "Note..."),
--                                        maxLength: 25
--                                    )
+-                                noteTextField()
+-                                    .id(FocusedField.note)
 +                                if state.showMealNote {
-+                                    HStack {
-+                                        Image(systemName: "square.and.pencil")
-+                                        TextFieldWithToolBarString(
-+                                            text: $state.note,
-+                                            placeholder: String(localized: "Note..."),
-+                                            maxLength: 25
-+                                        )
-+                                    }
-                                 }
++                                    // Notes
++                                    noteTextField()
++                                        .id(FocusedField.note)
++                                }
                              }.listRowBackground(Color.chart)
  
+                             Section {
